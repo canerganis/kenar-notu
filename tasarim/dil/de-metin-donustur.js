@@ -1,0 +1,1 @@
+export default{"Bu dosya çok büyük; çevrilebilecek belge en çok {mb} MB olabilir.":"Diese Datei ist zu groß. Zum Umwandeln darf ein Dokument höchstens {mb} MB haben.","Dosyada okunacak metin bulunamadı.":"In der Datei wurde kein lesbarer Text gefunden.",Dipnotlar:"Fußnoten"};

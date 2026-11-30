@@ -81,12 +81,21 @@
   // knAcilisBitti() çağırır (#acilis söner). Hazır olmadan yakalanmamış bir hata olur ve uygulama 4 saniye içinde yine de
   // hazır olmazsa açılış ölümcül sayılır: #acilis "Bir şey ters gitti" ekranına döner (Yenile, Tanı bilgisini kopyala).
   // Hazır olduktan sonraki hatalar buraya gelmez; açılış sürerken olup uygulamayı durdurmayan hata da ekran açtırmaz.
-  // Modüller hiç yüklenmeyebilir, bu yüzden metinler t() ile değil burada iki dilde (dil.js dilBul ile aynı seçim).
+  // Modüller hiç yüklenmeyebilir, bu yüzden metinler t() ile değil burada iki dilde: Türkçe, öbür her arayüz dilinde
+  // İngilizce (dil.js dilBul ile aynı seçim: kayıtlı kn-dil, yoksa navigator.languages'te desteklenen ilk dil).
   (function () {
     var hazir = false, bekle = 0, ilk = null;
     function ingilizce() {
-      try { var d = localStorage.getItem("kn-dil"); if (d === "tr" || d === "en") return d === "en"; } catch (e) { /* gizli pencere */ }
-      return String((navigator.languages && navigator.languages[0]) || navigator.language || "tr").toLowerCase().indexOf("tr") !== 0;
+      var K = ["tr", "en", "de", "fr", "it", "es"];
+      try { var d = localStorage.getItem("kn-dil"); if (K.indexOf(d) >= 0) return d !== "tr"; } catch (e) { /* gizli pencere */ }
+      var l = [].concat(navigator.languages || [], navigator.language || []), dilVar = false;
+      for (var i = 0; i < l.length; i++) {
+        var k = String(l[i] || "").trim().toLowerCase().split(/[-_]/)[0];
+        if (!k) continue;
+        dilVar = true;
+        if (K.indexOf(k) >= 0) return k !== "tr";
+      }
+      return dilVar;
     }
     function tani() {
       var h = ilk && ilk.hata, sw = navigator.serviceWorker && navigator.serviceWorker.controller;
@@ -214,13 +223,20 @@
 <script>
   // Açılışın başladığı an: knAcilisBitti lamba yanıp ışık dolaşana kadar (0,76 sn) perdeyi bu andan sayar
   window.__knAcilisT0 = performance.now();
-  // Slogan arayüz dilinde (dil.js dilBul ile aynı seçim; modüller daha gelmedi)
+  // Slogan: Türkçe ya da (öbür her arayüz dilinde) İngilizce; dil.js dilBul ile aynı seçim, modüller daha gelmedi
   (function () {
-    // Kayıtlı seçim yalnız "tr" ya da "en" ise geçerli; yoksa (ya da depo okunamazsa) cihaz dili
-    var d = null;
+    // Kayıtlı seçim bir arayüz diliyse geçerli; yoksa (ya da depo okunamazsa) cihaz dili: desteklenen ilk dil, hiçbiri yoksa İngilizce
+    var K = ["tr", "en", "de", "fr", "it", "es"], d = null, en = null;
     try { d = localStorage.getItem("kn-dil"); } catch (e) { /* gizli pencere */ }
-    var en = d === "tr" || d === "en" ? d === "en"
-      : String((navigator.languages && navigator.languages[0]) || navigator.language || "tr").toLowerCase().indexOf("tr") !== 0;
+    if (K.indexOf(d) >= 0) en = d !== "tr";
+    else {
+      var l = [].concat(navigator.languages || [], navigator.language || []), dilVar = false;
+      for (var i = 0; i < l.length && en === null; i++) {
+        var k = String(l[i] || "").trim().toLowerCase().split(/[-_]/)[0];
+        if (k) { dilVar = true; if (K.indexOf(k) >= 0) en = k !== "tr"; }
+      }
+      if (en === null) en = dilVar;
+    }
     if (en) document.querySelector("#acilis .acilis__slogan").textContent = "Read by lamplight. Think in ink.";
   })();
 </script>

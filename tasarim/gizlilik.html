@@ -223,9 +223,17 @@
     function secilen() {
       var h = location.hash.slice(1);
       if (h === "tr" || h === "en") return h;
-      try { var d = localStorage.getItem("kn-dil"); if (d === "tr" || d === "en") return d; } catch (e) { /* gizli pencere */ }
-      var l = String((navigator.languages && navigator.languages[0]) || navigator.language || "tr").toLowerCase();
-      return l.indexOf("tr") === 0 ? "tr" : "en";
+      // Sayfa yalnız Türkçe ve İngilizce: Türkçe dışındaki her arayüz dili (de, fr, it, es) İngilizce bölümü açar
+      var K = ["tr", "en", "de", "fr", "it", "es"];
+      try { var d = localStorage.getItem("kn-dil"); if (K.indexOf(d) >= 0) return d === "tr" ? "tr" : "en"; } catch (e) { /* gizli pencere */ }
+      var l = [].concat(navigator.languages || [], navigator.language || []), dilVar = false;
+      for (var i = 0; i < l.length; i++) {
+        var k = String(l[i] || "").trim().toLowerCase().split(/[-_]/)[0];
+        if (!k) continue;
+        dilVar = true;
+        if (K.indexOf(k) >= 0) return k === "tr" ? "tr" : "en";
+      }
+      return dilVar ? "en" : "tr";
     }
     function goster(d) {
       var m = METIN[d];

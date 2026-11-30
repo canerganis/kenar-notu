@@ -60,8 +60,12 @@
   try { history.replaceState(null, "", location.pathname); } catch (e) { /* eski tarayıcı */ }
   var cevap = {};
   new URLSearchParams(ham).forEach(function (v, k) { cevap[k] = v; });
+  // Türkçe yalnız Türkçe seçiliyken (ya da kayıt yokken Türkçe cihazda); öbür her arayüz dilinde (en, de, fr, it, es) İngilizce
   var ingilizce = false;
-  try { ingilizce = (localStorage.getItem("kn-dil") || navigator.language || "").toLowerCase().indexOf("en") === 0; } catch (e) { /* gizli pencere */ }
+  try {
+    var d = localStorage.getItem("kn-dil");
+    ingilizce = ["tr", "en", "de", "fr", "it", "es"].indexOf(d) >= 0 ? d !== "tr" : String(navigator.language || "tr").toLowerCase().indexOf("tr") !== 0;
+  } catch (e) { /* gizli pencere */ }
   var yaz = function (tr, en, alt) {
     var p = document.getElementById("ileti");
     p.textContent = ingilizce ? en : tr;
