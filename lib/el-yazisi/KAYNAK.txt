@@ -1,0 +1,37 @@
+Cihazda el yazısı tanıma (web, PWA, iPad kabuğu): onnxruntime-web 1.24.3 (WebAssembly, tek iş parçacığı) ve PaddleOCR
+PP-OCRv5 latin satır tanıyıcısı (latin_PP-OCRv5_mobile_rec). Tüketen kod: tasarim/tanima-murekkep-web.js ve işçisi
+tasarim/tanima-murekkep-isci.js. Android kabuğunda ML Kit tanır; bu klasör orada kullanılmaz.
+
+Çalışma zamanı dosyaları npm kayıt defterinden "npm i --ignore-scripts onnxruntime-web@1.24.3" ile alındı ve aynen kopyalandı
+(hiçbir betik çalıştırılmadı). Lisans: MIT (LICENSE-onnxruntime), üçüncü taraf bildirimleri ThirdPartyNotices-onnxruntime.txt
+(ikisi de microsoft/onnxruntime v1.24.3 etiketinden).
+ort.wasm.min.mjs
+  paket: onnxruntime-web@1.24.3, paket içi yol: package/dist/ort.wasm.min.mjs
+  sha256: d5a6d7bc8ee587648fb3742dde8c0094d17cbd3822a68bbec8ddfcd4f2adb88e, boyut: 49997 bayt
+ort-wasm-simd-threaded.mjs
+  paket: onnxruntime-web@1.24.3, paket içi yol: package/dist/ort-wasm-simd-threaded.mjs
+  sha256: 5687566b1bc1c8cf628d76c2ddb16b2a3b81a7997273d4666564880495088e57, boyut: 24274 bayt
+ort-wasm-simd-threaded.wasm
+  paket: onnxruntime-web@1.24.3, paket içi yol: package/dist/ort-wasm-simd-threaded.wasm
+  sha256: be0e129949062ad50290ef94683fac8be5bb6156f709e030b7a5f1661a2f6c17, boyut: 12361745 bayt (gzip ~3,1 MB)
+  WASM SIMD ister (Chrome 91+, Safari 16.4+). Çapraz köken yalıtımı (COOP/COEP) olmadan numThreads = 1 ile çalışır.
+
+latin-sozluk.json
+  PaddleOCR modelinin harf sözlüğü (836 harf; ç ğ ı İ ö ş ü dahil), modelin inference.yml dosyasındaki
+  PostProcess.character_dict listesinden olduğu gibi JSON'a çevrildi. Sınıf 0 boş (CTC blank), 1..836 sözlük, 837 boşluk.
+  sha256: 705592cc40b955ac82cdfdb049ec75f0a9041824d524eeb946a913a34d285409, boyut: 4291 bayt
+  Lisans: Apache License 2.0 (LICENSE-PaddleOCR).
+
+inference.onnx
+  PaddleOCR latin_PP-OCRv5_mobile_rec, ONNX. Resmi PaddlePaddle deposundan sabit commit ile bir kez indirildi:
+  https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx/resolve/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f/inference.onnx
+  sha256: 7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498, boyut: 8042023 bayt. Apache 2.0 (LICENSE-PaddleOCR).
+  Uygulama onu kendi kökeninden (../lib/el-yazisi/inference.onnx) alır; Hugging Face'e istek gitmez. Kullanıcının indirme ayarına uyarak
+  ilk kullanımda iner (SW önbelleğine girmez), boyut ve sha256 doğrulanır, IndexedDB "kenar-notu-el-yazisi" içinde saklanır.
+  Bu klasördeki .gitattributes "* -text": ikili dosyalar bozulmaz.
+
+Sözlük ile model birlikte güncellenir: model değişirse inference.yml'deki sözlük yeniden çıkarılır.
+
+Güncelleme: npm i --ignore-scripts onnxruntime-web@<sürüm> boş bir klasöre; yukarıdaki üç dosyayı aynen kopyala, bu dosyadaki
+sürüm ve sha256'ları yenile (testler/tanima-murekkep-web.test.mjs denetler). Dosyalar LIB_KABUK'ta değil (ayrı "kn-tasarim-el-yazisi-motor" önbelleği), bu yüzden LIB_SURUM artmaz; dosya adı değişirse MOTOR_DOSYALARI güncellenir.
+Mağaza paketine (Android) gömülmez: android-kabuk/gomulu-suz.mjs GOMULMEYEN_ONEKLER'de "lib/el-yazisi/" var.

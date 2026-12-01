@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Tarayıcı çubuğu açılışta seçilen atmosferin gece rengi (#acilis ile aynı): aşağıdaki ilk boyama betiği yazar, bu değer yedek; kabuk kurulunca app.js kipin rengini yazar -->
-<meta name="theme-color" content="#0E1838">
+<!-- Tarayıcı çubuğu açılışta düz siyah #0A0A0C (#acilis ile aynı, atmosferden bağımsız); kabuk kurulunca app.js kipin rengini yazar -->
+<meta name="theme-color" content="#0A0A0C">
 <meta name="color-scheme" content="light dark">
 <title>Luxmente</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,15 +66,12 @@
     if (DUZ.hasOwnProperty(k.dataset.atmosfer)) k.dataset.krom = "duz";   // app.js gorunumYaz ile aynı: ortak.js ATMOSFERLER duz olanlar
     if (VURGU.indexOf(a.vurgu) >= 0) k.dataset.vurgu = a.vurgu;
     if (a.canliZemin && !a.sadeHareket && !matchMedia("(prefers-reduced-motion: reduce)").matches) k.dataset.canliZemin = "";
-    // Açılış ekranı (#acilis) ve tarayıcı çubuğu, seçilen atmosferin GECE rengini alır (R[secim][1]). Gece rengi bilinçli:
-    // açılış işareti ve sloganı koyu zemin için çizildi, gündüz kipinde de okunur kalır. Yazılamazsa #acilis CSS yedeği
-    // (#0E1838) ve meta kalır. Kabuk kurulunca app.js temaRengi() çubuğu kipin rengine düzeltir.
-    // manifest.webmanifest tek değer taşır (theme_color, background_color #0E1838): soğuk açılışın sistem splash'i atmosfere uymaz.
+    // Açılış ekranı (#acilis) atmosferden bağımsız, uygulama simgesi gibi düz siyah #0A0A0C (CSS yedeği ve --acilis-zemin);
+    // açılış sürerken meta theme-color da aynı siyah kalır (yukarıdaki meta). Kabuk kurulunca app.js temaRengi() çubuğu
+    // kipin rengine düzeltir. manifest.webmanifest de aynı siyahı taşır (soğuk açılışın sistem splash'i).
     try {
-      var z = R[secim][1], m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute("content", z);
-      k.style.setProperty("--acilis-zemin", z);
-    } catch (e) { /* yedek renkler kalır */ }
+      k.style.setProperty("--acilis-zemin", "#0A0A0C");
+    } catch (e) { /* yedek renk kalır */ }
   })();
 
   // Açılış ekranı ve açılış hatası. app.js açılış adımlarını bitirince knUygulamaHazir(), ilk ekran çizilince
@@ -169,25 +166,24 @@
 </script>
 <style>
   /* Açılış ekranı (Luxmente kimliği): gece zemininde Mühürlü Alev (varak halka, krem uç, yanan lamba), fildişi Lux·mente
-     (yola çevrilmiş, yazı tipi beklemez; nokta yanan lamba), çift altın çizgi ve lamba sarısı slogan. CSS dosyalarından
-     bağımsız; işaret ve kelime işaretini marka-oneri/canli-set.mjs yazar. Hata ekranı da aynı zeminde. */
+     (yola çevrilmiş, yazı tipi beklemez; nokta yanan lamba). Zemin düz siyah #0A0A0C (uygulama simgesiyle aynı), yalnız
+     lambanın çevresinde küçük sıcak bir ışık. CSS dosyalarından bağımsız; işaret ve kelime işaretini
+     marka-oneri/canli-set.mjs yazar. Hata ekranı da aynı zeminde. */
   #acilis { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px;
-    background: var(--acilis-zemin, #0E1838); color: #F6EFE0; text-align: center; transition: opacity .2s ease-out; }
+    background: var(--acilis-zemin, #0A0A0C); color: #F6EFE0; text-align: center; transition: opacity .2s ease-out; }
   #acilis.gidiyor { opacity: 0; pointer-events: none; }
   /* İşaret ekranın tam ortasında, 288 px kutuda (Android 12+ açılış simgesiyle aynı yer ve boy: kabuktan sayfaya geçişte
-     kıpırdamaz). Kelime işareti, çizgi ve slogan altında. Lambanın ışığı zemine yayılır (::before, lambanın yerinde). */
+     kıpırdamaz). Kelime işareti altında. Lambanın sıcak ışığı çevresine yayılır (::before, lambanın yerinde); zemin düz kalır. */
   #acilis .acilis__isaret { position: absolute; left: 50%; top: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; overflow: visible; }
   #acilis::before { content: ""; position: absolute; left: calc(50% + 52.7px - 300px); top: calc(50% - 52.7px - 300px); width: 600px; height: 600px;
-    border-radius: 50%; background: radial-gradient(closest-side, rgba(98, 136, 234, .34), rgba(98, 136, 234, .1) 50%, rgba(98, 136, 234, 0)); pointer-events: none; }
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(247, 216, 142, .22), rgba(247, 216, 142, .07) 50%, rgba(247, 216, 142, 0)); pointer-events: none; }
   #acilis.hata::before { content: none; }
   #acilis .acilis__marka { position: absolute; left: 0; right: 0; top: calc(50% + 92px); display: grid; justify-items: center; gap: 14px; padding: 0 24px; }
   #acilis .acilis__ad { display: block; width: clamp(176px, 44vw, 232px); height: auto; overflow: visible; }
-  #acilis .acilis__cizgi { width: 52px; height: 3px; box-sizing: border-box; border-top: 1px solid #C6A15B; border-bottom: 1px solid rgba(198, 161, 91, .55); }
-  #acilis .acilis__slogan { margin: 0; font: italic 300 clamp(15px, 3.4vw, 18px)/1.3 "Newsreader", Georgia, serif; color: #EAD39A; }
   #acilis .acilis__isik { opacity: 0; stroke-dasharray: 18 200; }
   #acilis :is(.acilis__lamba, .acilis__hale) { transform-box: fill-box; transform-origin: center; }
   /* "Lamba yanar" (0,86 sn): işaret belirir, lamba yanar ve ışığı zemine yayılır, ışık halkada lambadan çıkıp dolaşır ve
-     lambaya döner; kelime işareti ve slogan gelir. Android 12+ kabuğunda aynı çizelge acilis_lamba.xml'de
+     lambaya döner; kelime işareti gelir. Android 12+ kabuğunda aynı çizelge acilis_lamba.xml'de
      (marka-oneri/canli-acilis.mjs ZAMAN). Sade ve azaltılmış harekette çizelge yok: son hâl görünür, perde yalnız söner. */
   html:not([data-hareket="sade"]):not([data-yerel-acilis]) #acilis .acilis__isaret { animation: ac-gel 260ms cubic-bezier(.2, .7, .3, 1) both; }
   html:not([data-hareket="sade"]):not([data-yerel-acilis]) #acilis .acilis__lamba { animation: ac-lamba 320ms ease-out 200ms both; }
@@ -208,7 +204,7 @@
   #acilis.hata p { max-width: 420px; margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #B9AF9B; }
   #acilis .acilis__eylem { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
   #acilis button { min-height: 44px; padding: 0 18px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: 500 15px system-ui, sans-serif; cursor: pointer; }
-  #acilis button.birincil { background: #F6EFE0; color: #0E1838; border-color: transparent; }
+  #acilis button.birincil { background: #F6EFE0; color: #0A0A0C; border-color: transparent; }
   #acilis textarea { width: min(520px, 100%); height: 140px; font: 12px/1.4 ui-monospace, monospace; }
 </style>
 </head>
@@ -217,28 +213,10 @@
   <svg class="acilis__isaret" viewBox="0 0 264 264" width="288" height="288" aria-hidden="true"><defs><linearGradient id="ac-h" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2D693"/><stop offset=".5" stop-color="#CDA75E"/><stop offset="1" stop-color="#9C7836"/></linearGradient><linearGradient id="ac-u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF5"/><stop offset="1" stop-color="#EBDFC6"/></linearGradient><radialGradient id="ac-n" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#FFF8E2"/><stop offset=".55" stop-color="#F0D898"/><stop offset="1" stop-color="#D7B263"/></radialGradient><radialGradient id="ac-a"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".75"/><stop offset=".35" stop-color="#F3D07E" stop-opacity=".26"/><stop offset="1" stop-color="#F3D07E" stop-opacity="0"/></radialGradient></defs><g transform="translate(68 74)"><path class="acilis__halka" fill="url(#ac-h)" d="M105.033 36A52 52 0 1 1 86 16.967L82.3 23.375A44.6 44.6 0 1 0 98.625 39.7Z"/><path class="acilis__isik" fill="none" stroke="#FFF3C8" stroke-width="7.4" pathLength="100" d="M101.829 37.85A48.3 48.3 0 1 1 84.15 20.171"/><g transform="translate(60 62) rotate(45) scale(0.8) translate(-60 -81.5)"><path class="acilis__uc" fill="url(#ac-u)" fill-rule="evenodd" d="M60 4C69 26 92 44 92 72C92 86 86.5 97 81.2 107.4Q79.8 110 76.8 110H43.2Q40.2 110 38.8 107.4C33.5 97 28 86 28 72C28 44 51 26 60 4ZM57.7 17H62.3V62H57.7ZM60 61A11 11 0 1 0 60 83A11 11 0 1 0 60 61Z"/></g><circle class="acilis__hale" cx="112.326" cy="9.674" r="22" fill="url(#ac-a)"/><circle class="acilis__lamba" cx="112.326" cy="9.674" r="8.2" fill="url(#ac-n)"/></g></svg>
   <div class="acilis__marka">
   <svg class="acilis__ad" viewBox="94 2 326 54" width="248" height="40" aria-hidden="true"><defs><radialGradient id="ac-yn" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#FFF8E2"/><stop offset=".55" stop-color="#F0D898"/><stop offset="1" stop-color="#D7B263"/></radialGradient><radialGradient id="ac-ya"><stop offset="0" stop-color="#FFE7A8" stop-opacity="0.55"/><stop offset=".35" stop-color="#F3D07E" stop-opacity="0.193"/><stop offset="1" stop-color="#F3D07E" stop-opacity="0"/></radialGradient></defs><g fill="#F6EFE0"><path d="M1076 -58L1059 -58L935 0L309 0L309 85L1058 85L914 56L1129 406L1167 396ZM428 1285L428 0L78 0L78 36L242 85L242 1285L78 1334L78 1370L593 1370L593 1334Z" transform="translate(96 51.98) scale(0.034 -0.034)"/><path d="M334 294Q334 232 353 194Q372 156 414.5 138.5Q457 121 527 121Q599 121 663 146Q727 171 760 206L790 173Q730 117 682 79Q634 41 591.5 19Q549 -3 507 -11.5Q465 -20 416 -20Q288 -20 227.5 57.5Q167 135 167 292L167 816L14 867L14 907L344 923L334 818ZM745 -19L734 165L734 816L582 867L582 907L912 923L902 817L902 130Q911 122 927.5 112.5Q944 103 964 93.5Q984 84 1003.5 76.5Q1023 69 1039 66L1039 39L760 -19Z" transform="translate(137.51 51.98) scale(0.034 -0.034)"/><path d="M885 82L1014 40L1014 0L571 0L571 40L700 79L469 398L450 419L156 826L27 871L27 910L468 910L468 871L340 831L551 538L570 517ZM512 431L224 74L345 40L345 0L16 0L16 40L131 74L475 484L508 506L775 837L653 871L653 910L979 910L979 871L867 837L543 452Z" transform="translate(174.81 51.98) scale(0.034 -0.034)"/><path d="M363 745L363 76L505 34L505 0L49 0L49 34L196 76L196 732Q180 747 148.5 764.5Q117 782 50 811L50 834L326 934L342 934ZM924 667L924 76L1065 34L1065 0L615 0L615 34L757 76L757 619Q757 676 734.5 712.5Q712 749 670 768Q628 787 570 787Q503 787 439.5 763.5Q376 740 345 707L317 741Q375 796 422.5 832Q470 868 513 890Q556 912 598 921Q640 930 688 930Q772 930 824.5 896Q877 862 900.5 802.5Q924 743 924 667ZM1485 629L1485 76L1634 34L1634 0L1176 0L1176 34L1318 76L1318 619Q1318 675 1295.5 712Q1273 749 1231 768Q1189 787 1131 787Q1064 787 1000.5 763.5Q937 740 906 707L878 741Q936 796 983.5 832Q1031 868 1074 890Q1117 912 1159 921Q1201 930 1249 930Q1374 930 1429.5 854Q1485 778 1485 629Z" transform="translate(232.31 51.98) scale(0.034 -0.034)"/><path d="M503 930Q603 930 677 887Q751 844 794.5 760Q838 676 848 555L218 555L220 620L745 636L670 595Q663 679 640 738Q617 797 578.5 828.5Q540 860 482 860Q410 860 356.5 820Q303 780 274 701Q245 622 245 508Q245 379 288 290Q331 201 409.5 156.5Q488 112 596 112Q641 112 683 123.5Q725 135 764.5 158Q804 181 837 215L859 193Q805 118 749 71Q693 24 631 2Q569 -20 497 -20Q375 -20 279.5 37Q184 94 129 197.5Q74 301 74 441Q74 574 125 685.5Q176 797 272 863.5Q368 930 503 930Z" transform="translate(289.39 51.98) scale(0.034 -0.034)"/><path d="M363 745L363 76L511 34L511 0L49 0L49 34L196 76L196 732Q180 747 148.5 764.5Q117 782 50 811L50 834L326 934L342 934ZM648 34L796 76L796 604Q796 662 773.5 702.5Q751 743 706 764.5Q661 786 593 786Q516 786 448.5 760Q381 734 348 700L317 729Q379 787 430 825.5Q481 864 526.5 887Q572 910 617 920Q662 930 712 930Q843 930 903.5 852.5Q964 775 964 606L964 76L1113 34L1113 0L648 0Z" transform="translate(321.42 51.98) scale(0.034 -0.034)"/><path d="M329 249Q329 180 371.5 145.5Q414 111 489 111Q527 111 571 118.5Q615 126 668 142L668 100Q598 54 548.5 28Q499 2 461.5 -8.5Q424 -19 386 -19Q321 -19 270.5 6.5Q220 32 190.5 84Q161 136 161 215L161 774L46 853L46 869Q64 882 86 898Q108 914 133.5 932Q159 950 185.5 970Q212 990 242 1011Q272 1032 304 1054L329 1054L329 878ZM267 810L267 910L639 910L623 810Z" transform="translate(360.75 51.98) scale(0.034 -0.034)"/><path d="M503 930Q603 930 677 887Q751 844 794.5 760Q838 676 848 555L218 555L220 620L745 636L670 595Q663 679 640 738Q617 797 578.5 828.5Q540 860 482 860Q410 860 356.5 820Q303 780 274 701Q245 622 245 508Q245 379 288 290Q331 201 409.5 156.5Q488 112 596 112Q641 112 683 123.5Q725 135 764.5 158Q804 181 837 215L859 193Q805 118 749 71Q693 24 631 2Q569 -20 497 -20Q375 -20 279.5 37Q184 94 129 197.5Q74 301 74 441Q74 574 125 685.5Q176 797 272 863.5Q368 930 503 930Z" transform="translate(384.08 51.98) scale(0.034 -0.034)"/></g><circle cx="220.41" cy="34.98" r="13.26" fill="url(#ac-ya)"/><circle cx="220.41" cy="34.98" r="5.1" fill="url(#ac-yn)"/></svg>
-  <span class="acilis__cizgi"></span>
-  <p class="acilis__slogan">Lamba ışığında oku. Mürekkeple düşün.</p>
 </div></div>
 <script>
   // Açılışın başladığı an: knAcilisBitti lamba yanıp ışık dolaşana kadar (0,76 sn) perdeyi bu andan sayar
   window.__knAcilisT0 = performance.now();
-  // Slogan: Türkçe ya da (öbür her arayüz dilinde) İngilizce; dil.js dilBul ile aynı seçim, modüller daha gelmedi
-  (function () {
-    // Kayıtlı seçim bir arayüz diliyse geçerli; yoksa (ya da depo okunamazsa) cihaz dili: desteklenen ilk dil, hiçbiri yoksa İngilizce
-    var K = ["tr", "en", "de", "fr", "it", "es"], d = null, en = null;
-    try { d = localStorage.getItem("kn-dil"); } catch (e) { /* gizli pencere */ }
-    if (K.indexOf(d) >= 0) en = d !== "tr";
-    else {
-      var l = [].concat(navigator.languages || [], navigator.language || []), dilVar = false;
-      for (var i = 0; i < l.length && en === null; i++) {
-        var k = String(l[i] || "").trim().toLowerCase().split(/[-_]/)[0];
-        if (k) { dilVar = true; if (K.indexOf(k) >= 0) en = k !== "tr"; }
-      }
-      if (en === null) en = dilVar;
-    }
-    if (en) document.querySelector("#acilis .acilis__slogan").textContent = "Read by lamplight. Think in ink.";
-  })();
 </script>
 <!-- Simge sprite'ı (TASARIM 4) ve gizli gradyanlar (TASARIM 3.6). Araç simgeleri (imleç, silgi, kement, şekil, bant, kırp, metin, not, damga, kalem ucu, araçlar, arac-gorsel) renkli: gövde sabit ton, kontur currentColor -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
