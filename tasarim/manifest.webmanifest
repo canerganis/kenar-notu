@@ -44,12 +44,22 @@
             ".azw3",
             ".fb2",
             ".cbz",
+            ".docx",
+            ".txt",
+            ".md",
+            ".markdown",
+            ".html",
+            ".htm",
             "application/pdf",
             "application/epub+zip",
             "application/x-mobipocket-ebook",
             "application/vnd.amazon.ebook",
             "application/x-fictionbook+xml",
             "application/vnd.comicbook+zip",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "text/plain",
+            "text/markdown",
+            "text/html",
             "image/*"
           ]
         }
@@ -78,6 +88,20 @@
         ],
         "application/vnd.comicbook+zip": [
           ".cbz"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
+        ],
+        "text/plain": [
+          ".txt"
+        ],
+        "text/markdown": [
+          ".md",
+          ".markdown"
+        ],
+        "text/html": [
+          ".html",
+          ".htm"
         ]
       }
     }
